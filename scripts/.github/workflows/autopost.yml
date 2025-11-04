@@ -1,0 +1,40 @@
+name: autopost-threads-and-x
+
+on:
+  schedule:
+    # GitHub Actions uses UTC. These times correspond to 09:00, 10:30, 12:00, 13:30, 15:00,
+    # 16:30, 18:00, 19:30, 21:00, 22:30 America/Chicago (CT) all year.
+    - cron: "0 15 * * *"
+    - cron: "30 16 * * *"
+    - cron: "0 18 * * *"
+    - cron: "30 19 * * *"
+    - cron: "0 21 * * *"
+    - cron: "30 22 * * *"
+    - cron: "0 0 * * *"
+    - cron: "30 1 * * *"
+    - cron: "0 3 * * *"
+    - cron: "30 4 * * *"
+  workflow_dispatch: {}
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install deps
+        run: |
+          pip install --upgrade pip
+          pip install "transformers>=4.48.0" torch requests
+      - name: Generate and post
+        env:
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_SECRET: ${{ secrets.X_API_SECRET }}
+          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+          X_ACCESS_TOKEN_SECRET: ${{ secrets.X_ACCESS_TOKEN_SECRET }}
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+          THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
+        run: python scripts/generate_and_post.py
